@@ -307,6 +307,20 @@
             pendingDeleteForm.submit();
         }
     });
+
+    // Live instant table filter saat mengetik di input[name="search"]
+    document.querySelectorAll('input[name="search"]').forEach(function (input) {
+        const table = document.querySelector('table tbody');
+        if (!table) return;
+        input.addEventListener('input', function () {
+            const q = input.value.trim().toLowerCase();
+            table.querySelectorAll('tr').forEach(function (row) {
+                if (row.querySelector('td[colspan]')) return;
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(q) ? '' : 'none';
+            });
+        });
+    });
 </script>
 @stack('scripts')
 </body>

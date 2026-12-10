@@ -32,9 +32,20 @@ class SaleDetailController extends Controller
     public function create(): View
     {
         $sales = Sale::with('customer')->latest('sale_date')->latest('id')->get();
-        $products = Product::orderBy('product_name')->get();
+        $products = Product::with('category')->orderBy('product_name')->get();
 
-        return view('sale-details.create', compact('sales', 'products'));
+        $productsJson = $products->mapWithKeys(fn (Product $p) => [
+            $p->id => [
+                'id' => $p->id,
+                'name' => $p->product_name,
+                'brand' => $p->brand,
+                'category' => $p->category->category_name ?? '-',
+                'price' => (float) $p->price,
+                'stock' => (int) $p->stock,
+            ],
+        ]);
+
+        return view('sale-details.create', compact('sales', 'products', 'productsJson'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -88,9 +99,20 @@ class SaleDetailController extends Controller
     public function edit(SaleDetail $saleDetail): View
     {
         $sales = Sale::with('customer')->latest('sale_date')->latest('id')->get();
-        $products = Product::orderBy('product_name')->get();
+        $products = Product::with('category')->orderBy('product_name')->get();
 
-        return view('sale-details.edit', compact('saleDetail', 'sales', 'products'));
+        $productsJson = $products->mapWithKeys(fn (Product $p) => [
+            $p->id => [
+                'id' => $p->id,
+                'name' => $p->product_name,
+                'brand' => $p->brand,
+                'category' => $p->category->category_name ?? '-',
+                'price' => (float) $p->price,
+                'stock' => (int) $p->stock,
+            ],
+        ]);
+
+        return view('sale-details.edit', compact('saleDetail', 'sales', 'products', 'productsJson'));
     }
 
     public function update(Request $request, SaleDetail $saleDetail): RedirectResponse

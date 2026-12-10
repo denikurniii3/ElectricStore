@@ -64,9 +64,7 @@
 
 @push('scripts')
 <script>
-    const detailProducts = @json($products->mapWithKeys(fn($p) => [
-        $p->id => ['price' => (float) $p->price, 'stock' => (int) $p->stock]
-    ]));
+    const detailProducts = @json($productsJson);
 
     function updateDetailPreview() {
         const pid = document.getElementById('product_id').value;

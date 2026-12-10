@@ -37,7 +37,24 @@ class SaleController extends Controller
         $customers = Customer::orderBy('customer_name')->get();
         $products = Product::with('category')->orderBy('product_name')->get();
 
-        return view('sales.create', compact('customers', 'products'));
+        $customersJson = $customers->map(fn (Customer $c) => [
+            'id' => $c->id,
+            'name' => $c->customer_name,
+            'phone' => $c->phone,
+        ])->values();
+
+        $productsJson = $products->mapWithKeys(fn (Product $p) => [
+            $p->id => [
+                'id' => $p->id,
+                'name' => $p->product_name,
+                'brand' => $p->brand,
+                'category' => $p->category->category_name ?? '-',
+                'price' => (float) $p->price,
+                'stock' => (int) $p->stock,
+            ],
+        ]);
+
+        return view('sales.create', compact('customers', 'products', 'customersJson', 'productsJson'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -122,7 +139,29 @@ class SaleController extends Controller
         $customers = Customer::orderBy('customer_name')->get();
         $products = Product::with('category')->orderBy('product_name')->get();
 
-        return view('sales.edit', compact('sale', 'customers', 'products'));
+        $customersJson = $customers->map(fn (Customer $c) => [
+            'id' => $c->id,
+            'name' => $c->customer_name,
+            'phone' => $c->phone,
+        ])->values();
+
+        $productsJson = $products->mapWithKeys(fn (Product $p) => [
+            $p->id => [
+                'id' => $p->id,
+                'name' => $p->product_name,
+                'brand' => $p->brand,
+                'category' => $p->category->category_name ?? '-',
+                'price' => (float) $p->price,
+                'stock' => (int) $p->stock,
+            ],
+        ]);
+
+        $existingItemsJson = $sale->saleDetails->map(fn (SaleDetail $d) => [
+            'product_id' => $d->product_id,
+            'quantity' => $d->quantity,
+        ])->values();
+
+        return view('sales.edit', compact('sale', 'customers', 'products', 'customersJson', 'productsJson', 'existingItemsJson'));
     }
 
     public function update(Request $request, Sale $sale): RedirectResponse

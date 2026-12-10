@@ -134,6 +134,9 @@ class ElectroStoreTest extends TestCase
             'phone' => '0811111111',
         ]);
 
+        // Render create & edit pages to ensure zero Blade syntax errors
+        $this->get('/sales/create')->assertOk()->assertSee('Buat Transaksi Penjualan');
+
         // Attempt exceeding stock
         $this->post('/sales', [
             'customer_id' => $customer->id,
@@ -158,6 +161,19 @@ class ElectroStoreTest extends TestCase
         $response->assertRedirect("/sales/{$sale->id}");
         $this->assertEquals(1200000, (float) $sale->total_price);
         $this->assertEquals(2, $product->fresh()->stock);
+
+        // Render show & edit pages and test update
+        $this->get("/sales/{$sale->id}")->assertOk()->assertSee($sale->invoice_number);
+        $this->get("/sales/{$sale->id}/edit")->assertOk()->assertSee($sale->invoice_number);
+        $this->put("/sales/{$sale->id}", [
+            'customer_id' => $customer->id,
+            'sale_date' => '2026-12-07',
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 2],
+            ],
+        ])->assertRedirect("/sales/{$sale->id}");
+        $this->assertEquals(800000, (float) $sale->fresh()->total_price);
+        $this->assertEquals(3, $product->fresh()->stock);
 
         // Delete sale restores stock
         $this->delete("/sales/{$sale->id}")->assertRedirect('/sales');
@@ -188,6 +204,9 @@ class ElectroStoreTest extends TestCase
             'total_price' => 0,
         ]);
 
+        // Render create page
+        $this->get('/sale-details/create')->assertOk()->assertSee('Tambah Detail Penjualan');
+
         // Add detail
         $this->post('/sale-details', [
             'sale_id' => $sale->id,
@@ -198,6 +217,9 @@ class ElectroStoreTest extends TestCase
         $detail = SaleDetail::firstOrFail();
         $this->assertEquals(8, $product->fresh()->stock);
         $this->assertEquals(1000000, (float) $sale->fresh()->total_price);
+
+        $this->get("/sale-details/{$detail->id}")->assertOk();
+        $this->get("/sale-details/{$detail->id}/edit")->assertOk()->assertSee('Edit Detail Penjualan');
 
         // Update detail
         $this->put("/sale-details/{$detail->id}", [
